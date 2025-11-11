@@ -18,17 +18,22 @@ const unsigned int SCR_HEIGHT = 600;
 // vertex shader source
 const char *vertexShaderSource = R"(#version 330 core
 layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aColor;
+
+out vec3 Color;
 void main()
 {
     gl_Position = vec4(aPos, 1.0);
+    Color = aColor;
 })";
 
 // fragment shader source
 const char *fragmentShaderSource = R"(#version 330 core
+in vec3 Color;
 out vec4 FragColor;
 void main()
 {
-    FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);
+    FragColor = vec4(Color, 1.0f);
 } )";
 
 int main() {
@@ -100,7 +105,10 @@ int main() {
   glDeleteShader(fragmentShader);
 
   // set up vertex attributes
-  float vertices[] = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f, 0.0f, 0.0f, 0.5f, 0.0f};
+  float vertices[] = {
+	  -0.5f, -0.5f, 0.0f, 1.0, 0.0, 0.0,
+	  0.5f, -0.5f, 0.0f, 0.0, 1.0, 0.0, 
+	  0.0f, 0.5f, 0.0f, 0.0, 0.0, 1.0};
   unsigned int VBO, VAO;
   glGenVertexArrays(1, &VAO);
   glGenBuffers(1, &VBO);
@@ -111,8 +119,10 @@ int main() {
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)(3 * sizeof(float)));
+  glEnableVertexAttribArray(1);
 
   // note that this is allowed, the call to glVertexAttribPointer registered VBO
   // as the vertex attribute's bound vertex buffer object so afterwards we can
