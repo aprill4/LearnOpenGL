@@ -8,8 +8,7 @@ set(CMAKE_CXX_COMPILER "clang++")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# More explicit compiler flags
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
+find_package(OpenGL REQUIRED)
 
 # Add glad library
 add_library(glad STATIC
@@ -27,12 +26,8 @@ add_executable(learn-opengl learn-opengl.cpp)
 target_link_libraries(learn-opengl
     PRIVATE
     glad
-    "-framework OpenGL"
-    "-framework CoreVideo"
-    "-framework IOKit"
-    "-framework Cocoa"
-    "-framework Carbon"
     glfw
+    OpenGL::GL
 )
 
 target_include_directories(learn-opengl
